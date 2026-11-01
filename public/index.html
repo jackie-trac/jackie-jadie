@@ -140,14 +140,13 @@ st('.hint','Tap the seal to open');st('#wh','Send your wishes');st('#p-album h2'
 var nb=document.querySelectorAll('nav button');['Card','Album','Wishes'].forEach(function(x,i){nb[i].lastChild.textContent=x});
 $('#nm').placeholder='Your name (optional)';$('#tx').placeholder='Write your wishes…';$('#seal').setAttribute('aria-label','Open the invitation');var rv=$('#rv');rv.options[0].text='RSVP';rv.options[1].text='I will attend';rv.options[2].text='I am unable to attend';rv.setAttribute('aria-label','RSVP');$('#rr').firstChild.textContent='Number of guests';$('#rn').textContent='Please let us know if you can join us, so we can prepare to welcome you. Thank you!'}
 var env=$('#env'),red=matchMedia('(prefers-reduced-motion:reduce)').matches,k=red?.05:1,T=function(f,t){setTimeout(f,t*k)};
-var SRC='';/* put the path of a licensed MP3 here, e.g. 'music/xmas.mp3'; empty = built-in placeholder tune */
-var bgm=SRC?new Audio(SRC):null,ctx=null,tm=0,want=false,mus=$('#mus');if(bgm){bgm.loop=true;bgm.volume=.6}
-var N=[[4,1],[4,1],[4,2],[4,1],[4,1],[4,2],[4,1],[7,1],[0,1.5],[2,.5],[4,4],[5,1],[5,1],[5,1.5],[5,.5],[5,1],[4,1],[4,1],[4,.5],[4,.5],[4,1],[2,1],[2,1],[4,1],[2,2],[7,2],[null,1]];
-function synth(){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();var t=ctx.currentTime+.05,b=.4;
-N.forEach(function(n){if(n[0]!==null){var f=523.25*Math.pow(2,n[0]/12);[[1,.16],[2,.06],[3,.03]].forEach(function(h){var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f*h[0];o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(h[1],t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+n[1]*b*1.7);o.start(t);o.stop(t+n[1]*b*1.8)})}t+=n[1]*b});
-tm=setTimeout(synth,(t-ctx.currentTime)*1000-50)}
-function mStart(){if(!SRC)return;want=true;mus.hidden=false;mus.classList.remove('off');if(bgm){var p=bgm.play();if(p&&p.catch)p.catch(function(){mus.classList.add('off')})}else synth()}
-function mStop(){if(bgm)bgm.pause();else{clearTimeout(tm);if(ctx){ctx.close();ctx=null}}}
+var SRC='music/christmas-jazz.mp3',AC=window.AudioContext||window.webkitAudioContext,ctx=null,gain=null,buf=null,node=null,want=false,mus=$('#mus');/* background music: Pixabay Content License. Decoded with Web Audio so it needs no HTTP range support (iPhone-safe) and loops cleanly; empty SRC = music off */
+function audio(){if(!ctx){ctx=new AC();gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination)}return ctx}
+function play(){if(!buf||node||!want)return;node=ctx.createBufferSource();node.buffer=buf;node.loop=true;node.connect(gain);node.start(0);var t=ctx.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.55,t+1.8)}
+function loadMusic(){if(!SRC||!AC||buf)return;try{fetch(SRC).then(function(r){return r.arrayBuffer()}).then(function(ab){audio().decodeAudioData(ab,function(b){buf=b;play()},function(){})}).catch(function(){})}catch(e){}}
+function mStart(){if(!SRC||!AC)return;want=true;mus.hidden=false;mus.classList.remove('off');try{audio().resume();play();loadMusic()}catch(e){mus.classList.add('off')}}
+function mStop(){if(ctx)ctx.suspend()}
+loadMusic();
 mus.onclick=function(){if(mus.classList.contains('off')){mStart()}else{want=false;mStop();mus.classList.add('off')}};
 document.addEventListener('visibilitychange',function(){if(document.hidden)mStop();else if(want)mStart()});
 $('#seal').onclick=function(){if(env.classList.contains('op'))return;mStart();
