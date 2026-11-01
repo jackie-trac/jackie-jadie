@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title>
+<style>body{font:15px system-ui,sans-serif;margin:16px;max-width:980px}table{border-collapse:collapse;width:100%;margin-top:12px}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}.hid{opacity:.4}button{margin:0 2px}#sum{font-weight:600}</style>
+<h2>Wedding admin</h2>
+<input id="tk" type="password" placeholder="Admin token"> <button id="go">Load</button> <button id="csv">Export CSV</button>
+<p id="sum"></p><table id="t"></table>
+<script>
+var E=[],T=function(i){return document.getElementById(i)};
+function api(p,b){return fetch('/api/admin/'+p,{method:b?'POST':'GET',headers:{authorization:'Bearer '+T('tk').value,'content-type':'application/json'},body:b?JSON.stringify(b):undefined}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function load(){api('list').then(function(a){E=a;draw()}).catch(function(){alert('Wrong token, or something went wrong')})}
+function draw(){
+ var seen={},ny=0,people=0,nn=0;
+ E.forEach(function(e){if(!e.rsvp)return;var k=(e.name||'').trim().toLowerCase()||('#'+e.id);if(seen[k])return;seen[k]=1;if(e.rsvp==='yes'){ny++;people+=e.cnt}else nn++});
+ T('sum').textContent='Attending: '+ny+' replies, '+people+' people | Not attending: '+nn+' replies (latest answer per name)';
+ var t=T('t');t.textContent='';
+ var h=t.insertRow();['Time','Name','RSVP','People','Lang','Wish',''].forEach(function(x){var c=document.createElement('th');c.textContent=x;h.append(c)});
+ E.forEach(function(e){var r=t.insertRow();if(e.hidden)r.className='hid';
+  [new Date(e.ts).toLocaleString(),e.name,e.rsvp==='yes'?'Yes':e.rsvp==='no'?'No':'',e.cnt||'',e.lang,e.wish].forEach(function(x){r.insertCell().textContent=x});
+  var c=r.insertCell(),b1=document.createElement('button'),b2=document.createElement('button');
+  b1.textContent=e.hidden?'Show':'Hide';b1.onclick=function(){api('hide',{id:e.id,hidden:e.hidden?0:1}).then(load)};
+  b2.textContent='Delete';b2.onclick=function(){if(confirm('Delete permanently?'))api('delete',{id:e.id}).then(load)};c.append(b1,b2)})}
+T('go').onclick=load;
+T('csv').onclick=function(){var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'};
+ var rows=[['id','time','name','rsvp','people','lang','hidden','wish']].concat(E.map(function(e){return [e.id,new Date(e.ts).toISOString(),e.name,e.rsvp,e.cnt,e.lang,e.hidden,e.wish]}));
+ var blob=new Blob(['\ufeff'+rows.map(function(r){return r.map(q).join(',')}).join('\n')],{type:'text/csv;charset=utf-8'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wedding-entries.csv';a.click()};
+</script>

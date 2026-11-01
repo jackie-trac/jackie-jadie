@@ -1,0 +1,5 @@
+{
+  "name": "jackie-jadie",
+  "private": true,
+  "scripts": { "build": "echo no build needed", "deploy": "wrangler deploy" }
+}
