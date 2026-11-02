@@ -53,6 +53,7 @@ button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--ink);o
 .dots{position:absolute;left:50%;top:80.8%;transform:translate(-50%,-50%);display:flex;gap:1.5cqw;z-index:5}
 .dots button{border:0;background:none;padding:0;width:3.5cqw;height:3.3cqw;opacity:.35;transition:opacity .3s,transform .3s}.dots button.on{opacity:1;transform:scale(1.25)}
 .dots svg{display:block;width:100%;height:100%;fill:#cc1423}
+.dots.ct button{display:none}.dots .cn{font:600 3.6cqw/1 var(--script),Georgia,serif;color:#cc1423;letter-spacing:.08em;white-space:nowrap}
 #zm{position:fixed;inset:0;background:#000e;z-index:9;display:none}#zm.on{display:block}
 #zs{position:absolute;inset:0;overflow:auto;display:flex;padding:0}#zs img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}#zs.z img{max-width:none;max-height:none;width:220%;cursor:zoom-out}
 #zm button{position:absolute;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:26px;line-height:1;display:grid;place-items:center}
@@ -162,17 +163,18 @@ document.querySelectorAll('nav button').forEach(function(b){b.onclick=function()
 document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p)});
 document.querySelectorAll('nav button').forEach(function(x){x.setAttribute('aria-current',x===b)});scrollTo(0,0)}});
 /* PHOTOS: when deploying, replace each s with a file path such as 'photos/01.jpg'; p is the crop focus */
-var PH=[{"s": "photos/01.jpg", "p": "50% 50%"}, {"s": "photos/02.jpg", "p": "50% 50%"}, {"s": "photos/03.jpg", "p": "50% 60%"}, {"s": "photos/04.jpg", "p": "50% 50%"}, {"s": "photos/05.jpg", "p": "50% 50%"}, {"s": "photos/06.jpg", "p": "50% 50%"}, {"s": "photos/07.jpg", "p": "43% 50%"}],cur=0,mv=false,sx=null,al=$('#al'),els=[],dots=$('#dots'),n=PH.length,zm=$('#zm'),zs=$('#zs'),zi=zs.firstChild;
+var PH=[{"s": "photos/01.jpg", "p": "50% 50%"}, {"s": "photos/02.jpg", "p": "50% 50%"}, {"s": "photos/03.jpg", "p": "50% 60%"}, {"s": "photos/04.jpg", "p": "50% 50%"}, {"s": "photos/05.jpg", "p": "50% 50%"}, {"s": "photos/06.jpg", "p": "50% 50%"}, {"s": "photos/07.jpg", "p": "43% 50%"}, {"s": "photos/08.jpg", "p": "41% 50%"}, {"s": "photos/09.jpg", "p": "50% 50%"}, {"s": "photos/10.jpg", "p": "50% 50%"}, {"s": "photos/11.jpg", "p": "25% 50%"}, {"s": "photos/12.jpg", "p": "45% 50%"}, {"s": "photos/13.jpg", "p": "50% 50%"}, {"s": "photos/14.jpg", "p": "50% 50%"}, {"s": "photos/15.jpg", "p": "45% 50%"}, {"s": "photos/16.jpg", "p": "40% 50%"}, {"s": "photos/17.jpg", "p": "50% 50%"}, {"s": "photos/18.jpg", "p": "50% 50%"}],cur=0,mv=false,sx=null,al=$('#al'),els=[],dots=$('#dots'),n=PH.length,zm=$('#zm'),zs=$('#zs'),zi=zs.firstChild;
 var SL={'-2':[2,49,15,17,0],'-1':[11.15,47.36,18.97,21.46,.9],'0':[31.4,35.4,37.25,42.2,1],'1':[69.9,47.36,18.97,21.46,.9],'2':[83,49,15,17,0]};
 function rel(i){var d=((i-cur)%n+n)%n;if(d>n/2)d-=n;return d}
 function show(){els.forEach(function(e,i){var d=rel(i),k=d<-2?-2:d>2?2:d,s=SL[k];e.style.cssText='left:'+s[0]+'%;top:'+s[1]+'%;width:'+s[2]+'%;height:'+s[3]+'%;opacity:'+s[4]+';z-index:'+(k===0?3:Math.abs(k)===1?2:1)+';pointer-events:'+(Math.abs(k)<2?'auto':'none')});
-Array.prototype.forEach.call(dots.children,function(b,i){b.classList.toggle('on',i===cur)})}
+Array.prototype.forEach.call(dots.children,function(b,i){b.classList.toggle('on',i===cur)});if(cn)cn.textContent=(cur+1)+' / '+n}
 function zimg(){zi.src=PH[cur].s;zs.classList.remove('z')}
 function zoom(on){if(on){zimg();zm.classList.add('on')}else zm.classList.remove('on')}
 function go(s){cur=(cur+s+n)%n;show();if(zm.classList.contains('on'))zimg()}
-PH.forEach(function(x,i){var d=document.createElement('div'),im=new Image();d.className='sl';im.src=x.s;im.alt=EN?'Wedding photo':'Ảnh cưới';if(x.p)im.style.objectPosition=x.p;d.append(im);
+PH.forEach(function(x,i){var d=document.createElement('div'),im=new Image();d.className='sl';im.loading='lazy';im.src=x.s;im.alt=EN?'Wedding photo':'Ảnh cưới';if(x.p)im.style.objectPosition=x.p;d.append(im);
 d.onclick=function(){if(mv){mv=false;return}var k=rel(i);if(k===0)zoom(true);else if(Math.abs(k)===1)go(k)};al.append(d);els.push(d);
 var b=document.createElement('button');b.setAttribute('aria-label',(EN?'Photo ':'Ảnh ')+(i+1));b.innerHTML='<svg viewBox="0 0 24 22"><path d="M12 21C3 14 1 9 1 6a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 6c0 3-2 8-11 15z"/></svg>';b.onclick=function(){cur=i;show()};dots.append(b)});
+var cn=null;(function(){if(n>12){dots.classList.add('ct');cn=document.createElement('span');cn.className='cn';dots.append(cn);return}var sz=Math.min(3.5,44/(n+(n-1)*.4286)),g=sz*.4286;dots.style.gap=g+'cqw';Array.prototype.forEach.call(dots.children,function(b){b.style.width=sz+'cqw';b.style.height=(sz*.943)+'cqw'})})();
 var LB=EN?['Previous photo','Next photo','Close']:['Ảnh trước','Ảnh tiếp','Đóng'];[['#ap',0],['#zp',0],['#an',1],['#zn',1],['#zx',2]].forEach(function(a){$(a[0]).setAttribute('aria-label',LB[a[1]])});
 $('#ap').onclick=$('#zp').onclick=function(){go(-1)};$('#an').onclick=$('#zn').onclick=function(){go(1)};$('#zx').onclick=function(){zoom(false)};
 $('#qt').textContent=EN?'“Thank you for always walking beside us, loving us, and making us who we are today. Your presence is the missing piece that makes this joyful day complete.”':'“Cảm ơn mọi người đã luôn đồng hành, yêu thương và tạo nên chúng mình của ngày hôm nay. Sự hiện diện của mọi người là mảnh ghép không thể thiếu trong ngày vui trọn vẹn này.”';
